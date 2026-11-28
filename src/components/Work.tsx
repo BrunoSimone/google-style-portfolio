@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { felicette, pickAPile, rollerPro, type Media, type Project } from "@/content/work";
+import { aeonArcana, historicalAnimals, rollerPro, type Media, type Project, type Still } from "@/content/work";
 import { AUDIO_EVENT, claimAudio } from "./audio";
 import { EdgeLabel } from "./EdgeLabel";
 import { DraftFlag } from "./Pieces";
 
 /**
- * The work, on the home (Bruno, 24/11): the home is the video landing, so the three projects live
+ * The work, on the home (Bruno, 24/11): the home is the video landing, so the three projects live (Roller Pro, Aeon Arcana, then Historical Animals last; Bruno 28/11)
  * here in full, no per-piece pages. Each project is a head (edge facts, title, one line) over a
  * band of perforated film: its playable cut(s) and, beside them, a contact sheet of the piece
- * (Félicette's frames, Pick a pile's seven covers). Pieces play in place with sound when tapped,
+ * (Aeon Arcana's four covers, Historical Animals' frames of its stories); a before/after under it where there is one
+ * (Roller Pro, Aeon Arcana: one format down the page, Bruno 28/11). Pieces play in place with sound when tapped,
  * one sound on the page at a time (the reel included, through «bs-audio»).
  */
 export function Work() {
@@ -20,8 +21,8 @@ export function Work() {
         Work
       </h2>
       <RollerPro />
-      <Felicette />
-      <PickAPile />
+      <AeonArcana />
+      <HistoricalAnimals />
     </section>
   );
 }
@@ -50,18 +51,26 @@ function Shell({ project, children }: { project: Project; children: ReactNode })
     <article className="project" aria-labelledby={`${project.slug}-title`}>
       <ProjectHead project={project} />
       {children}
-      {(project.credit || project.published) && (
-        <p className="project-credit">
-          {project.credit}
-          {project.published && (
-            <a href={project.published.href} target="_blank" rel="noopener" className="project-out">
-              {project.published.label}
+      {project.credit && (
+        <div className="project-credits">
+          {[project.credit].flat().map((c) => (
+            <p key={c.slice(0, 24)} className="project-credit">
+              {c}
+            </p>
+          ))}
+        </div>
+      )}
+      {project.published && (
+        <p className="project-credit project-links">
+          {project.published.map((l) => (
+            <a key={l.href} href={l.href} target="_blank" rel="noopener" className="project-out">
+              {l.label}
               <svg width="9" height="9" viewBox="0 0 9 9" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
                 <path d="M2 7L7.5 1.5M3 1.5h4.5V6" strokeLinecap="square" />
               </svg>
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
-          )}
+          ))}
         </p>
       )}
     </article>
@@ -151,10 +160,57 @@ function Player({
   );
 }
 
+/**
+ * The raw beside the delivered edit, under a project's cuts: a title and a note on the left, the
+ * 16:9 before/after on the right (on the same grid as the cuts above). A switch when there is more
+ * than one (Roller Pro's short and long).
+ */
+function BeforeAfter({
+  id,
+  name,
+  text,
+  cuts,
+}: {
+  id: string;
+  name: string;
+  text: string;
+  cuts: (Media & { label?: string; duration: string })[];
+}) {
+  const [cur, setCur] = useState(0);
+  const pair = cuts[cur];
+  const label = pair.label;
+  return (
+    <div className="project-ba">
+      <div className="project-ba-side">
+        <h4 className="ba-title condensed">Before and after</h4>
+        <p className="ba-text">{text}</p>
+        {cuts.length > 1 && (
+          <div className="ba-switch" role="group" aria-label="Which cut">
+            {cuts.map((b, i) => (
+              <button key={b.label} type="button" aria-pressed={i === cur} onClick={() => setCur(i)}>
+                {b.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="band">
+        <Player
+          key={cur}
+          id={`${id}-${cur}`}
+          media={pair}
+          title={`${name}, before and after${label ? `, the ${label.toLowerCase()}` : ""}`}
+          wide
+          top={label ? ["Before", "After", label] : ["Before", "After"]}
+          bottom={["16:9", pair.duration]}
+        />
+      </div>
+    </div>
+  );
+}
+
 function RollerPro() {
   const { short, long } = rollerPro.cuts;
-  const [ba, setBa] = useState(0);
-  const pair = rollerPro.beforeAfter[ba];
   return (
     <Shell project={rollerPro}>
       <div className="roller-cuts">
@@ -179,90 +235,85 @@ function RollerPro() {
         </div>
       </div>
 
-      <div className="roller-ba">
-        <div className="roller-ba-side">
-          <h4 className="ba-title condensed">Before and after</h4>
-          <p className="ba-text">The raw livestream beside the cut, chapter by chapter.</p>
-          <div className="ba-switch" role="group" aria-label="Which cut">
-            {rollerPro.beforeAfter.map((b, i) => (
-              <button key={b.label} type="button" aria-pressed={i === ba} onClick={() => setBa(i)}>
-                {b.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="band">
-          <Player
-            key={pair.label}
-            id={`roller-ba-${ba}`}
-            media={pair}
-            title={`Roller Pro, before and after, the ${pair.label.toLowerCase()}`}
-            wide
-            top={["Before", "After", pair.label]}
-            bottom={["16:9", pair.duration]}
-          />
-        </div>
-      </div>
+      <BeforeAfter
+        id="roller-ba"
+        name="Roller Pro"
+        text="The raw livestream beside the cut, chapter by chapter."
+        cuts={rollerPro.beforeAfter}
+      />
     </Shell>
   );
 }
 
-function Felicette() {
+function HistoricalAnimals() {
   const ref = useRef<HTMLVideoElement>(null);
-  const { cut } = felicette;
-  const jump = (at: number) => {
+  const { stories, first, stills } = historicalAnimals;
+  const [cur, setCur] = useState(first);
+  const story = stories[cur];
+  // a frame plays its story from there, in the same tap (switching the player to that story first)
+  const play = (s: Still) => {
     const v = ref.current;
     if (!v) return;
-    v.muted = false;
-    const go = () => {
-      v.currentTime = at;
-      v.play().catch(() => {});
-    };
-    // with preload none the duration is unknown until metadata arrives
-    if (v.readyState >= 1) go();
-    else {
-      v.addEventListener("loadedmetadata", go, { once: true });
-      v.load();
+    const same = s.story === cur;
+    if (!same) {
+      setCur(s.story);
+      v.src = stories[s.story].h264;
+      v.poster = stories[s.story].poster;
     }
+    v.muted = false;
+    // with preload none the duration is unknown until metadata arrives
+    if (same && v.readyState >= 1) v.currentTime = s.at;
+    else v.addEventListener("loadedmetadata", () => (v.currentTime = s.at), { once: true });
+    v.play().catch(() => {});
   };
   return (
-    <Shell project={felicette}>
+    <Shell project={historicalAnimals}>
       <div className="project-media">
         <div className="band band-lead">
           <Player
-            id="felicette"
+            id="historical-animals"
             videoRef={ref}
-            media={cut}
-            title="Félicette, the first cat in space"
-            top={[cut.piece.catalog, "Félicette"]}
-            bottom={[cut.piece.format, cut.piece.duration]}
+            media={stories[first]}
+            title={story.title}
+            top={[story.piece.catalog, story.piece.piece]}
+            bottom={[story.piece.format, story.piece.duration]}
           />
         </div>
-        <div className="band band-sheet" role="group" aria-label="Frames from the piece">
-          {felicette.stills.map((s) => (
-            <div key={s.tc} className="band-col">
-              <div className="gal-lane items-end pb-[5px]">
-                <EdgeLabel parts={[s.tc]} />
+        <div className="band band-sheet" role="group" aria-label="Frames from the stories">
+          {stills.map((s) => {
+            const name = stories[s.story].piece.piece;
+            return (
+              <div key={s.src} className="band-col">
+                <div className="gal-lane items-end pb-[5px]">
+                  <EdgeLabel parts={[s.tc]} />
+                </div>
+                <button
+                  type="button"
+                  className="band-still film-frame"
+                  onClick={() => play(s)}
+                  aria-label={`Play ${name} from ${s.tc}: ${s.alt}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={s.src} alt="" width={360} height={640} loading="lazy" decoding="async" draggable={false} />
+                </button>
+                <div className="gal-lane items-start pt-[5px]">
+                  <EdgeLabel parts={[name]} />
+                </div>
               </div>
-              <button type="button" className="band-still film-frame" onClick={() => jump(s.at)} aria-label={`Play from ${s.tc}: ${s.alt}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.src} alt="" width={360} height={640} loading="lazy" decoding="async" draggable={false} />
-              </button>
-              <div className="gal-lane" />
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </Shell>
   );
 }
 
-function PickAPile() {
-  const { parts } = pickAPile;
+function AeonArcana() {
+  const { parts } = aeonArcana;
   const ref = useRef<HTMLVideoElement>(null);
   const [cur, setCur] = useState(0);
   const part = parts[cur];
-  // "Pile 1 · 3/4" read aloud as "Pile 1, part 3 of 4"
+  // "Pile 1 · 2/2" read aloud as "Pile 1, part 2 of 2"
   const spoken = (p: string) => p.replace(" · ", ", part ").replace("/", " of ");
   // a cover loads its part into the player and plays it with sound, in the same tap
   const pick = (i: number) => {
@@ -277,20 +328,20 @@ function PickAPile() {
     v.play().catch(() => {});
   };
   return (
-    <Shell project={pickAPile}>
+    <Shell project={aeonArcana}>
       <div className="project-media">
         <div className="band band-lead">
           <Player
-            id="pile"
+            id="aeon"
             videoRef={ref}
             media={parts[0]}
-            title={`Pick a pile, ${spoken(part.piece.part)}`}
+            title={`Aeon Arcana, ${spoken(part.piece.part)}`}
             top={[part.piece.catalog, part.piece.part]}
             bottom={[part.piece.format, part.piece.duration]}
           />
         </div>
         <div className="band-sheet-wrap">
-          <ul className="band band-sheet" aria-label="The seven parts of the series">
+          <ul className="band band-sheet" aria-label="The four parts of the series">
             {parts.map((c, i) => (
               <li key={c.piece.catalog} className="band-col">
                 <div className="gal-lane items-end pb-[5px]">
@@ -313,10 +364,16 @@ function PickAPile() {
             ))}
           </ul>
           <p className="carried edge-type text-dim">
-            <EdgeLabel parts={pickAPile.carried} wrap />
+            <EdgeLabel parts={aeonArcana.carried} wrap />
           </p>
         </div>
       </div>
+      <BeforeAfter
+        id="aeon-ba"
+        name="Aeon Arcana"
+        text="Eleven raw iPhone takes beside the four finished parts."
+        cuts={[aeonArcana.beforeAfter]}
+      />
     </Shell>
   );
 }

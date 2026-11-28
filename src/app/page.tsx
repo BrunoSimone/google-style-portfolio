@@ -7,7 +7,7 @@ import { Work } from "@/components/Work";
 /**
  * Home: the video landing (Bruno, 24/11; /web is the other landing, no /video). Who this is first
  * (text only); then the reel (a few seconds of every piece, running by itself); then the three
- * projects in full: Roller Pro (short, long, before/after), Félicette, Pick a pile; then how I work
+ * projects in full: Roller Pro (short, long, before/after), Aeon Arcana (four parts, before/after), Historical Animals (Bruno's channel: Félicette); then how I work
  * (four steps, 26/11). The close and,
  * under it, one quiet line to the web work come from the layout.
  */

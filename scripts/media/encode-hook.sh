@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Builds the reel for the home's video section (Bruno, 24/11): a few seconds of every selected
-# piece, interleaved (Pick a pile, Roller Pro short, Félicette; Bruno, 24/11). Each cut is loudness-matched so the
+# piece, interleaved (Aeon Arcana, Roller Pro short, Félicette; Aeon Arcana replaced Pick a pile, Bruno 28/11). Each cut is loudness-matched so the
 # pieces sit at one level with sound on. The cut list below is also in src/content/work.ts.
 # Outputs H.264 (+AAC) and AV1 (+Opus) at 540x960, plus one WebP poster per cut.
 set -euo pipefail
 
 K="${KIT_DIR:-$HOME/Documents/Kit Claude DaVinci}/entrega"
-SH="$K/Shashi pick a pile"
+AA="$K/Shashi what do you need to know/What do you need to know"
 RP="$K/Roller Pro/Roller Pro - short (spec).mp4"
 FE="$K/Felicette/Felicette - The first cat in space.mp4"
 OUT="$(cd "$(dirname "$0")/../.." && pwd)/public/media/hook"
@@ -16,13 +16,13 @@ mkdir -p "$OUT"
 DUR=3.5
 # source|start(s)
 CUTS=(
-  "$SH/Pick a pile - Pile 1 - Part 1 of 4.mp4|4.0"
+  "$AA - Pile 1 - Part 1 of 2.mp4|17.8"
   "$RP|30.0"
   "$FE|41.0"
-  "$SH/Pick a pile - Pile 1 - Part 2 of 4.mp4|31.0"
+  "$AA - Pile 1 - Part 2 of 2.mp4|35.7"
   "$RP|41.0"
   "$FE|54.0"
-  "$SH/Pick a pile - Pile 1 - Part 4 of 4.mp4|76.0"
+  "$AA - Pile 2 - Part 1 of 2.mp4|24.6"
 )
 
 i=0

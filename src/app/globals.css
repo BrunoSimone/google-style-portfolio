@@ -950,7 +950,26 @@ html:not([data-loaded]) body {
   line-height: 1.55;
   color: var(--color-mid);
 }
-/* where a client published the piece: quiet, in the credit's small print */
+/* one credit paragraph per piece (Historical Animals has two) */
+.project-credits {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+.project-credits .project-credit {
+  margin-top: 0;
+}
+/* where it is published (the client's or Bruno's own channels): quiet, in the credit's small print,
+   on a line of its own under the credit (Bruno, 28/11) */
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  /* when they wrap (phones), the rows sit 44 px apart so their tap areas never overlap */
+  gap: 26px 24px;
+}
+.project-credits + .project-links {
+  margin-top: 10px;
+}
 .project-out {
   display: inline-flex;
   align-items: center;
@@ -1037,7 +1056,7 @@ html:not([data-loaded]) body {
   outline: 2px solid var(--color-bone);
   outline-offset: -4px;
 }
-/* Pick a pile: the part in the player stands out, the others step back until hovered */
+/* Aeon Arcana: the part in the player stands out, the others step back until hovered */
 .band-still[aria-pressed] img {
   transition: opacity 180ms var(--ease-settle);
 }
@@ -1077,8 +1096,8 @@ button.band-still:hover img {
   opacity: 0.8;
 }
 
-/* Roller Pro: the short beside the long at one height (columns in the ratio of their widths),
-   the before/after under the long with its note beside it */
+/* Roller Pro: the short beside the long at one height (columns in the ratio of their widths).
+   Roller Pro and Aeon Arcana: the before/after under the cuts with its note beside it */
 .roller-cuts {
   display: grid;
   gap: 12px;
@@ -1089,12 +1108,12 @@ button.band-still:hover img {
 .roller-cuts .band:first-child {
   width: min(72%, 300px);
 }
-.roller-ba {
+.project-ba {
   display: grid;
   gap: 16px;
   margin-top: 28px;
 }
-.roller-ba .band {
+.project-ba .band {
   width: 100%;
 }
 .ba-title {
@@ -1135,7 +1154,7 @@ button.band-still:hover img {
   color: var(--color-ink);
 }
 
-/* Félicette and Pick a pile: the piece, then a contact sheet of it (scrolls sideways on phones) */
+/* Félicette and Aeon Arcana: the piece, then a contact sheet of it (scrolls sideways on phones) */
 .project-media {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1179,13 +1198,13 @@ button.band-still:hover img {
     font-size: 18px;
   }
   /* 9:16 and 16:9 at one height --h: each band adds 16 px of film around its frame and the
-     columns are 12 px apart, so W = 44 + h × (0.5625 + 1.7778). Félicette and Pick a pile use
+     columns are 12 px apart, so W = 44 + h × (0.5625 + 1.7778). Félicette and Aeon Arcana use
      the same left column, so every lead piece lines up down the page. */
   .project {
     container-type: inline-size;
   }
   .roller-cuts,
-  .roller-ba,
+  .project-ba,
   .project-media {
     --h: calc((100cqw - 44px) / 2.3403);
     grid-template-columns: calc(var(--h) * 0.5625 + 16px) minmax(0, 1fr);
@@ -1194,11 +1213,15 @@ button.band-still:hover img {
   .roller-cuts .band:first-child {
     width: 100%;
   }
-  .roller-ba {
+  .project-ba {
     align-items: start;
     margin-top: 12px;
   }
-  .roller-ba-side {
+  /* after a contact sheet and its line (Aeon Arcana), the before/after starts a step lower */
+  .project-media + .project-ba {
+    margin-top: 40px;
+  }
+  .project-ba-side {
     padding-top: calc(var(--edge) + 2px);
   }
   .band-lead {
