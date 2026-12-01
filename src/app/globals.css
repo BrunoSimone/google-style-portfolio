@@ -1221,6 +1221,11 @@ button.band-still:hover img {
   .project-media + .project-ba {
     margin-top: 40px;
   }
+  /* Roller Pro's thumbnails, between its cuts and its before/after: a step apart from both
+     (the bottom margin collapses into the before/after's 12 px) */
+  .project-ba.project-thumbs {
+    margin-block: 40px;
+  }
   .project-ba-side {
     padding-top: calc(var(--edge) + 2px);
   }

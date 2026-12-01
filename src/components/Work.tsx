@@ -235,6 +235,41 @@ function RollerPro() {
         </div>
       </div>
 
+      <div className="project-ba project-thumbs">
+        <div className="project-ba-side">
+          <h4 className="ba-title condensed">Thumbnails</h4>
+          <p className="ba-text">One for each cut, built from frames of the livestream and Peak Design&apos;s product photos.</p>
+        </div>
+        <div className="band" role="group" aria-label="Roller Pro thumbnails">
+          {rollerPro.thumbnails.map((t) => {
+            const wide = t.piece.format === "16:9";
+            return (
+              <div key={t.src} className="band-col" style={{ flexGrow: wide ? 256 : 81 }}>
+                <div className="gal-lane items-end pb-[5px]">
+                  {/* the catalog number is on the cuts above; on a phone the vertical one is too narrow for both */}
+                  <EdgeLabel parts={[t.piece.part]} />
+                </div>
+                <div className="band-frame film-frame" data-wide={wide ? "" : undefined}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={t.src}
+                    alt={t.alt}
+                    width={wide ? 1280 : 720}
+                    height={wide ? 720 : 1280}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                  />
+                </div>
+                <div className="gal-lane items-start pt-[5px]">
+                  <EdgeLabel parts={[t.piece.format]} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       <BeforeAfter
         id="roller-ba"
         name="Roller Pro"

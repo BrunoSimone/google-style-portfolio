@@ -22,7 +22,7 @@ export function Hero() {
         </h1>
         <div className="hero-line hero-sub-line" style={{ "--i": 2 } as CSSProperties}>
           <p className="hero-sub">
-            Short-form and YouTube edits for brands and creators: captions, motion graphics, color and sound.
+            Short-form and YouTube edits for brands and creators: captions, motion graphics, color, sound and thumbnails.
           </p>
         </div>
       </div>

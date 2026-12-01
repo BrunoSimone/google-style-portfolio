@@ -76,6 +76,14 @@ for row in "felicette|$K/Felicette/Felicette - The first cat in space.mp4|49 99"
   done
 done
 
+# Roller Pro's thumbnails, one per cut (Bruno, 01/12), shown under the cuts. From the 4K originals,
+# at the size of the delivered web copies.
+for row in "roller-short-thumb|short|720:1280" "roller-long-thumb|completo|1280:720"; do
+  IFS='|' read -r id cut size <<<"$row"
+  ffmpeg -nostdin -v error -y -i "$RP/Miniaturas/Roller Pro - $cut (spec) (miniatura).jpg" -vf "scale=$size:flags=lanczos" "$TMP/t.png"
+  cwebp -quiet -q 80 "$TMP/t.png" -o "$OUT/$id.webp"
+done
+
 rm -rf "$TMP"
 ls -la "$OUT"
 du -sh "$OUT"

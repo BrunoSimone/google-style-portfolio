@@ -101,7 +101,15 @@ export type Project = {
   draft: boolean;
 };
 
-export const rollerPro: Project & { cuts: { short: Cut; long: Cut }; beforeAfter: (Media & { label: string; duration: string })[] } = {
+/** a thumbnail made for a cut, shown as a still picture (not a link, not a player) */
+export type Thumbnail = { piece: Piece; src: string; alt: string };
+
+export const rollerPro: Project & {
+  cuts: { short: Cut; long: Cut };
+  /** Bruno, 01/12: one per cut, between the cuts and the before/after */
+  thumbnails: Thumbnail[];
+  beforeAfter: (Media & { label: string; duration: string })[];
+} = {
   slug: "roller-pro",
   title: "Roller Pro",
   edge: ["BS 0008–0009", "Spec edit", "2 cuts", "9:16 + 16:9"],
@@ -111,6 +119,18 @@ export const rollerPro: Project & { cuts: { short: Cut; long: Cut }; beforeAfter
     short: { piece: rollerShort, ...work("roller-short") },
     long: { piece: rollerLong, ...work("roller-long") },
   },
+  thumbnails: [
+    {
+      piece: rollerShort,
+      src: "/media/work/roller-short-thumb.webp",
+      alt: "Vertical thumbnail: «Roller Pro» in large white type over three Roller Pro suitcases, with a man from the livestream holding a microphone in front.",
+    },
+    {
+      piece: rollerLong,
+      src: "/media/work/roller-long-thumb.webp",
+      alt: "Horizontal thumbnail: «Roller Pro» in large white type beside the green suitcase, with three people from the livestream cut out around it.",
+    },
+  ],
   beforeAfter: [
     { label: "Short", duration: "00:51", ...work("roller-ba-short") },
     { label: "Long", duration: "00:56", ...work("roller-ba-long") },
